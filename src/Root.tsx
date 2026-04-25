@@ -1,24 +1,54 @@
 import "./index.css";
-import { Composition } from "remotion";
+import { Composition, Folder, staticFile } from "remotion";
+import type { CalculateMetadataFunction } from "remotion";
 import { HelloWorld, myCompSchema } from "./HelloWorld";
 import { Logo, myCompSchema2 } from "./HelloWorld/Logo";
+import { DopamineLoop } from "./DopamineLoop";
+import { Nomophobia } from "./Nomophobia";
+import { RedFlagPhantomVibe } from "./RedFlagPhantomVibe";
+import { RedFlagEscapeHatch } from "./RedFlagEscapeHatch";
+import { RedFlagSleepThief } from "./RedFlagSleepThief";
+import { CaptionsOverlay } from "./CaptionsOverlay";
 
-// Each <Composition> is an entry in the sidebar!
+const proresMetadata = async () => ({
+  defaultCodec: "prores" as const,
+  defaultVideoImageFormat: "png" as const,
+  defaultPixelFormat: "yuva444p10le" as const,
+  defaultProResProfile: "4444" as const,
+});
+
+const captionsOverlayMetadata: CalculateMetadataFunction<Record<string, unknown>> =
+  async () => {
+    let durationInFrames = 2100;
+
+    try {
+      const response = await fetch(staticFile("captions.json"));
+      const captions = (await response.json()) as Array<{ endMs: number }>;
+      const maxEndMs = Math.max(...captions.map((c) => c.endMs));
+      durationInFrames = Math.ceil((maxEndMs / 1000) * 30) + 30;
+    } catch {
+      // Fallback to 70 seconds
+    }
+
+    return {
+      durationInFrames,
+      defaultCodec: "prores" as const,
+      defaultVideoImageFormat: "png" as const,
+      defaultPixelFormat: "yuva444p10le" as const,
+      defaultProResProfile: "4444" as const,
+    };
+  };
 
 export const RemotionRoot: React.FC = () => {
   return (
     <>
       <Composition
-        // You can take the "id" to render a video:
-        // npx remotion render HelloWorld
         id="HelloWorld"
         component={HelloWorld}
         durationInFrames={150}
         fps={30}
         width={1920}
         height={1080}
-        // You can override these props for each render:
-        // https://www.remotion.dev/docs/parametrized-rendering
         schema={myCompSchema}
         defaultProps={{
           titleText: "Welcome to Remotion",
@@ -28,7 +58,6 @@ export const RemotionRoot: React.FC = () => {
         }}
       />
 
-      {/* Mount any React component to make it show up in the sidebar and work on it individually! */}
       <Composition
         id="OnlyLogo"
         component={Logo}
@@ -41,6 +70,66 @@ export const RemotionRoot: React.FC = () => {
           logoColor1: "#91dAE2" as const,
           logoColor2: "#86A8E7" as const,
         }}
+      />
+
+      <Composition
+        id="DopamineLoop"
+        component={DopamineLoop}
+        durationInFrames={150}
+        fps={30}
+        width={1920}
+        height={1080}
+        calculateMetadata={proresMetadata}
+      />
+
+      <Composition
+        id="Nomophobia"
+        component={Nomophobia}
+        durationInFrames={120}
+        fps={30}
+        width={1920}
+        height={1080}
+        calculateMetadata={proresMetadata}
+      />
+
+      <Folder name="RedFlags">
+        <Composition
+          id="RedFlag-PhantomVibe"
+          component={RedFlagPhantomVibe}
+          durationInFrames={165}
+          fps={30}
+          width={1920}
+          height={1080}
+          calculateMetadata={proresMetadata}
+        />
+        <Composition
+          id="RedFlag-EscapeHatch"
+          component={RedFlagEscapeHatch}
+          durationInFrames={210}
+          fps={30}
+          width={1920}
+          height={1080}
+          calculateMetadata={proresMetadata}
+        />
+        <Composition
+          id="RedFlag-SleepThief"
+          component={RedFlagSleepThief}
+          durationInFrames={210}
+          fps={30}
+          width={1920}
+          height={1080}
+          calculateMetadata={proresMetadata}
+        />
+      </Folder>
+
+      <Composition
+        id="CaptionsOverlay"
+        component={CaptionsOverlay}
+        durationInFrames={300}
+        fps={30}
+        width={1920}
+        height={1080}
+        calculateMetadata={captionsOverlayMetadata}
       />
     </>
   );
