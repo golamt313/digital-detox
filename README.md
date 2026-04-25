@@ -1,4 +1,4 @@
-# remotion-hello-world
+# digital-detox
 
 Programmatic video compositions built with [Remotion](https://www.remotion.dev/), React, and Tailwind CSS.
 
